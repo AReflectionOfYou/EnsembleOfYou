@@ -324,11 +324,13 @@ function openGuideRecorder(partIndex) {
 
 let grStopper = null;
 async function startGuideRecording() {
+  if (!(await ensureConsent())) return;
+  let stream = null;
   try {
     await unlockAudio();
     const c = audioCtx();
     setPlayAndRecord(true);
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } });
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } });
     const cue = cueSamples(project.cue, project.bpm, c.sampleRate);
     const items = [{ buffer: toBuffer(cue.samples, c.sampleRate) }];
     if ($('grEarlier').checked && gr.partIndex > 0) {
@@ -345,7 +347,6 @@ async function startGuideRecording() {
     await new Promise((resolve) => { grStopper = resolve; });
     player.stop();
     const got = tap.stop();
-    closeStream(stream);
     // Mic sample k arrived at context time startTime + k/sr; guide time is that minus when the
     // count-in was heard.
     const heardZero = player.t0 + outLat;
@@ -365,6 +366,7 @@ async function startGuideRecording() {
   } catch (e) {
     showError(e);
   } finally {
+    closeStream(stream);
     $('grRecord').hidden = false;
     $('grStop').hidden = true;
   }
@@ -408,7 +410,7 @@ async function startSession(s) {
 async function updateLatencyNote() {
   const ms = await store.getSetting('latencyMs');
   $('pfLatency').textContent = typeof ms === 'number'
-    ? `Timing: calibrated on this device (${Math.round(ms)} ms delay).`
+    ? `Timing: calibrated on this device (${Math.round(ms)} ms delay). Changed earbuds since? Calibrate again, or go back to automatic timing.`
     : `Timing: automatic (${Math.round(autoLatency() * 1000)} ms). Calibrate if you use Bluetooth earbuds.`;
 }
 
@@ -453,9 +455,10 @@ async function listen() {
     btn.dataset.label = '▶ Listen';
     btn.setAttribute('data-playing', '');
     btn.textContent = '■ Stop';
+    const lat = await outputLatency();
     activePlayer = playTogether(items);
     const me = activePlayer;
-    runLyrics($('pfLyrics'), g.lyrics, me.t0, g.lead, null);
+    runLyrics($('pfLyrics'), g.lyrics, me.t0 + lat, g.lead, null);
     setTimeout(() => { if (activePlayer === me) stopAllPlayback(); }, (me.end - audioCtx().currentTime) * 1000 + 100);
   } catch (e) { showError(e); }
 }
@@ -495,8 +498,10 @@ function runLyrics(box, lines, t0, lead, countEl) {
   step();
 }
 
-async function ensureConsent() {
-  if (Number(localStorage.getItem('eoy.consent')) === CONSENT_VERSION) return true;
+// Shown before the first take on a device. In one-device group mode it is shown to every
+// performer, each time the camera is opened, since a new person may be holding the device.
+async function ensureConsent(everyTime = false) {
+  if (!everyTime && Number(localStorage.getItem('eoy.consent')) === CONSENT_VERSION) return true;
   const d = $('consentDialog');
   return await new Promise((resolve) => {
     const done = (ok) => {
@@ -512,7 +517,7 @@ async function ensureConsent() {
 }
 
 async function openCam() {
-  if (!(await ensureConsent())) return;
+  if (!(await ensureConsent(session.mode === 'group'))) return;
   try {
     await unlockAudio();
     camStream = await openCamera();
@@ -556,9 +561,10 @@ async function recordOne() {
     $('pfStop').hidden = false;
     $('pfStage').classList.add('recording');
     const quality = $('pfQuality').value;
+    const lat = await outputLatency();
     const res = await recordTake({
       stream: camStream, items, quality, signal: recAbort.signal,
-      onPlaying: (player) => runLyrics($('pfStageLyrics'), g.lyrics, player.t0, g.lead, $('pfCount')),
+      onPlaying: (player) => runLyrics($('pfStageLyrics'), g.lyrics, player.t0 + lat, g.lead, $('pfCount')),
     });
     cancelAnimationFrame(lyricTimer);
     $('pfCount').textContent = '';

@@ -292,8 +292,25 @@ async function run() {
       return { n: cs.length, q: cs.map((c) => c.quality), parts: cs.map((c) => c.partIndex).sort(), names: cs.map((c) => c.fileName) };`);
     check('7/7a. on-device takes go straight into the project (High quality kept)', solo.n === 2 && solo.parts.join() === '0,1' && solo.q.every((q) => q === 'high'), JSON.stringify(solo));
 
+    // ---- One-device group mode: consent is shown to each performer, even after it was accepted.
+    await page.goto(base);
+    await page.click('#goSetup');
+    await page.fill('#pName', 'Group Test');
+    await page.check('input[name=pMode][value=group]');
+    await page.selectOption('#pVoices', '2');
+    await page.waitForFunction(() => document.querySelectorAll('#partRows .part-row').length === 2);
+    await page.locator('#partRows .part-row').nth(1).getByRole('button', { name: 'Record this part' }).click();
+    await page.waitForSelector('#perform:not([hidden])');
+    await page.click('#pfCamera');
+    const groupDlg = await page.locator('#consentDialog').evaluate((d) => d.open);
+    await page.click('#consentCancel');
+    check('7/9. one-device group mode shows the consent statement to each performer', groupDlg);
+    await page.goto(base + '#');
+    await page.goto(base);
+    const soloProject = await main(page, `return (await window.ensembleOfYou.store.all('projects')).find((p) => p.name === 'Solo Test').id;`);
+    await main(page, `window.ensembleOfYou.openStitcher('${soloProject}'); return true;`);
+
     // ---- Stitch the solo project: roster, auto-align, export.
-    await page.click('#toStitch');
     await page.waitForFunction(() => document.querySelectorAll('#stClips .clip').length === 2, null, { timeout: 30000 });
     const roster = await page.locator('#stRoster').innerText();
     check('5. roster shows every part as present', /✓ Melody/.test(roster) && /✓ Harmony/.test(roster), roster);

@@ -68,12 +68,12 @@ export const SONGS = [
     voicings: SATB_VOICINGS,
     parts: {
       S: 'G4/3 A4/1 G4/2 E4/6 G4/3 A4/1 G4/2 E4/6 D5/4 D5/2 B4/6 C5/4 C5/2 G4/6 A4/4 A4/2 C5/3 B4/1 A4/2 G4/3 A4/1 G4/2 E4/6 A4/4 A4/2 C5/3 B4/1 A4/2 G4/3 A4/1 G4/2 E4/6 D5/4 D5/2 F5/3 D5/1 B4/2 C5/6 E5/6 C5/3 G4/1 E4/2 G4/3 F4/1 D4/2 C4/6',
-      A: 'E4/3 F4/1 E4/2 C4/6 E4/3 F4/1 E4/2 C4/6 F4/6 F4/6 E4/6 E4/6 F4/6 F4/6 E4/3 F4/1 E4/2 C4/6 F4/6 F4/6 E4/3 F4/1 E4/2 C4/6 F4/6 F4/3 F4/1 G4/2 E4/6 G4/6 E4/3 E4/1 C4/2 D4/3 D4/1 B3/2 E4/6',
-      T: 'C4/6 G3/6 C4/6 G3/6 B3/6 D4/6 C4/6 C4/6 C4/6 C4/6 C4/6 G3/6 C4/6 C4/6 C4/6 G3/6 B3/6 D4/6 C4/6 C4/6 G3/6 F3/6 G3/6',
+      A: 'E4/3 F4/1 E4/2 C4/6 E4/3 F4/1 E4/2 C4/6 F4/6 F4/6 E4/6 E4/6 F4/6 F4/6 E4/3 F4/1 E4/2 C4/6 F4/6 F4/6 E4/3 F4/1 E4/2 C4/6 F4/6 F4/3 F4/1 G4/2 E4/6 G4/6 E4/3 E4/1 C4/2 D4/3 D4/1 B3/2 G3/6',
+      T: 'C4/6 G3/6 C4/6 G3/6 B3/6 D4/6 C4/6 C4/6 C4/6 C4/6 C4/6 G3/6 C4/6 C4/6 C4/6 G3/6 B3/6 D4/6 C4/6 C4/6 G3/6 F3/6 E3/6',
       B: 'C3/6 C3/6 C3/6 C3/6 G2/6 G2/6 C3/6 C3/6 F2/6 F2/6 C3/6 C3/6 F2/6 F2/6 C3/6 C3/6 G2/6 G2/6 C3/6 C3/6 C3/6 G2/6 C3/6',
     },
-    overrides: { 2: { A: { 9: 'G4' } } },
-    lyrics: 'Si-lent night, _ ho-ly night, _ | all is calm, all is bright | round yon vir- _ gin moth-er and child, | ho-ly in-fant so ten-der and mild, | sleep in heav-en-ly peace, _ | sleep in heav-en-ly peace. _',
+    overrides: { 2: { A: { 9: 'G4', 36: 'E4' } } },
+    lyrics: 'Si- _ lent night, ho- _ ly night, | all is calm, all is bright | round yon vir- _ gin moth-er and child, | ho-ly in-fant so ten-der and mild, | sleep in heav-en-ly peace, | sleep in heav-en-ly _ peace. _',
   },
   {
     id: 'auld-lang-syne',
@@ -86,17 +86,17 @@ export const SONGS = [
     voicings: SATB_VOICINGS,
     parts: {
       S: 'C4/2 F4/3 F4/1 F4/2 A4/2 G4/3 F4/1 G4/2 A4/2 F4/3 F4/1 A4/2 C5/2 D5/6 D5/2 C5/3 A4/1 A4/2 F4/2 G4/3 F4/1 G4/2 A4/2 F4/3 D4/1 D4/2 C4/2 F4/6 '
-        + 'C5/2 D5/3 C5/1 A4/2 F4/2 G4/6 C5/2 D5/3 C5/1 D5/4 D5/6 C5/2 C5/3 A4/1 A4/2 F4/2 G4/3 F4/1 G4/2 A4/2 F4/3 D4/1 D4/2 C4/2 F4/8',
+        + 'D5/2 C5/3 A4/1 A4/2 F4/2 G4/3 F4/1 G4/2 D5/2 C5/3 A4/1 A4/2 C5/2 D5/6 F5/2 C5/3 A4/1 A4/2 F4/2 G4/3 F4/1 G4/2 A4/2 F4/3 D4/1 D4/2 C4/2 F4/8',
       A: 'A3/2 C4/3 C4/1 C4/2 F4/2 E4/3 D4/1 E4/2 F4/2 C4/3 C4/1 F4/2 F4/2 F4/6 F4/2 A4/3 F4/1 F4/2 C4/2 E4/3 D4/1 E4/2 F4/2 C4/3 Bb3/1 Bb3/2 Bb3/2 C4/6 '
-        + 'F4/2 F4/3 F4/1 F4/2 C4/2 E4/6 F4/2 F4/3 F4/1 F4/4 F4/6 E4/2 A4/3 F4/1 F4/2 C4/2 E4/3 D4/1 E4/2 F4/2 C4/3 Bb3/1 Bb3/2 Bb3/2 C4/8',
+        + 'F4/2 A4/3 F4/1 F4/2 C4/2 E4/3 D4/1 E4/2 F4/2 A4/3 F4/1 F4/2 F4/2 F4/6 Bb4/2 A4/3 F4/1 F4/2 C4/2 E4/3 D4/1 E4/2 F4/2 C4/3 Bb3/1 Bb3/2 Bb3/2 C4/8',
       T: 'F3/2 A3/3 A3/1 A3/2 C4/2 Bb3/3 Bb3/1 Bb3/2 A3/2 A3/3 A3/1 C4/2 C4/2 Bb3/6 Bb3/2 C4/3 C4/1 C4/2 A3/2 Bb3/3 Bb3/1 Bb3/2 A3/2 A3/3 F3/1 F3/2 G3/2 A3/6 '
-        + 'A3/2 Bb3/4 C4/2 A3/2 Bb3/6 A3/2 Bb3/3 A3/1 Bb3/4 Bb3/6 Bb3/2 C4/3 C4/1 C4/2 A3/2 Bb3/3 Bb3/1 Bb3/2 A3/2 A3/3 F3/1 F3/2 G3/2 A3/8',
+        + 'Bb3/2 C4/3 C4/1 C4/2 A3/2 Bb3/3 Bb3/1 Bb3/2 Bb3/2 C4/3 C4/1 C4/2 A3/2 Bb3/6 D4/2 C4/3 C4/1 C4/2 A3/2 Bb3/3 Bb3/1 Bb3/2 A3/2 A3/3 F3/1 F3/2 G3/2 A3/8',
       B: 'F2/2 F2/3 F2/1 F2/2 F2/2 C3/3 C3/1 C3/2 F2/2 F2/3 F2/1 F2/2 A2/2 Bb2/6 Bb2/2 A2/4 F2/4 C3/3 C3/1 C3/2 F2/2 F2/3 Bb2/1 Bb2/2 C3/2 F2/6 '
-        + 'F2/2 Bb2/4 F2/4 C3/6 F2/2 Bb2/8 G2/6 C3/2 A2/4 F2/4 C3/3 C3/1 C3/2 F2/2 F2/3 Bb2/1 Bb2/2 C3/2 F2/8',
+        + 'Bb2/2 A2/4 F2/4 C3/3 C3/1 C3/2 Bb2/2 A2/4 F2/4 Bb2/6 Bb2/2 A2/4 F2/4 C3/3 C3/1 C3/2 F2/2 F2/3 Bb2/1 Bb2/2 C3/2 F2/8',
     },
-    overrides: { 2: { A: { 26: 'A3', 51: 'A3' } } },
+    overrides: { 2: { A: { 26: 'A3', 54: 'A3' } } },
     lyrics: 'Should old ac-quain-tance be for-got and nev-er brought to mind? | Should old ac-quain-tance be for-got and days of auld lang syne? | '
-      + 'For auld lang syne, my dear, for auld lang syne, _ | we\'ll take a cup o\' kind-ness yet for auld lang syne. _ _',
+      + 'For auld lang syne, my dear, for auld lang | syne, _ _ we\'ll take a cup o\' kind-ness | yet, for auld _ lang _ _ _ syne.',
   },
   {
     id: 'row-row-row',
@@ -154,7 +154,7 @@ export function parseLyrics(str, name) {
   for (const raw of str.trim().split(/\s+/)) {
     if (raw === '|') { lines.push([]); continue; }
     if (raw === '_') { lines[lines.length - 1].push({ text: '', cont: true }); continue; }
-    const tok = raw.replace('{name}', name || '(name)');
+    const tok = raw.replace('{name}', (name || '(name)').replace(/-/g, '\u2011'));
     // "hap-py" is two syllables; a trailing hyphen ("vir-") means the word goes on after a "_".
     const open = tok.endsWith('-');
     const pieces = (open ? tok.slice(0, -1) : tok).split('-');

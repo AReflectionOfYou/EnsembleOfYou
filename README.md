@@ -28,7 +28,7 @@ Live site: https://areflectionofyou.github.io/EnsembleOfYou/
      - a **guide file** (WAV) for a recorded guide.
 2. **Performers record** (*Record my part*)
    - Open the link, or open the guide file with *Record my part*.
-   - Agree to the consent statement (once per device).
+   - Agree to the consent statement: once per device, or every time in one-device group mode.
    - Put earbuds in and play a test sound. Calibrate the timing if you use Bluetooth.
    - Listen as often as you like. Then record takes: there's a count-in, the part name on screen,
      and lyrics that follow along for built-in songs.
@@ -73,7 +73,7 @@ underscores. Clips should not be renamed.
 ### Receiving files on iPhone
 
 A web app can't receive files straight from Messages or AirDrop on iPhone. People save the file to
-Files or Photos, then open it in the app with *Record my part* (a guide) or *Add video files…* (a
+Files (not Photos: Photos renames videos, losing the timing in the name), then open it in the app with *Record my part* (a guide) or *Add video files…* (a
 clip). The Help screen explains this step by step.
 
 ## Privacy design
@@ -133,9 +133,15 @@ The feedback link (`FEEDBACK_URL` in `src/app.js`) points to U Lab:
 
 ## Deploying
 
-The site is served by GitHub Pages from the `main` branch, root folder. To deploy, merge into
-`main` and push. To set it up on a new copy: on GitHub, open *Settings → Pages*, choose *Deploy from
-a branch*, then `main` and `/ (root)`.
+The site is served by GitHub Pages from the `main` branch, root folder. To deploy a change in GitHub
+Desktop:
+
+1. Choose the `EnsembleOfYou` repository, switch to your branch, and commit your changes.
+2. Click *Push origin*, then *Create Pull Request*, and merge it on github.com.
+3. Back in GitHub Desktop, switch to `main` and click *Fetch origin*, then *Pull origin*.
+
+Pages rebuilds within a minute or two. To set Pages up on a new copy: on github.com, open
+*Settings → Pages*, choose *Deploy from a branch*, then `main` and `/ (root)`.
 
 ## License
 

@@ -27,6 +27,13 @@ test('every song has 1-4 part versions, equal-length parts, and one syllable per
   }
 });
 
+test('a hyphenated name in Happy Birthday stays on its two notes', () => {
+  const a = arrangement(SONGS[0], 4, { name: 'Anne-Marie' });
+  const syl = a.parts[0].notes.filter((n) => n.syl).map((n) => n.syl.text);
+  assert.ok(syl.includes('Anne\u2011Marie'), syl.join(' '));
+  assert.equal(syl.length, 25);
+});
+
 test('every built-in song has a provenance entry', () => {
   const prov = readFileSync(new URL('../library/PROVENANCE.md', import.meta.url), 'utf8');
   for (const s of SONGS) assert.ok(prov.includes(`id: \`${s.id}\``), `PROVENANCE.md covers ${s.id}`);
