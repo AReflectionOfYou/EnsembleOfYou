@@ -98,10 +98,82 @@ The main use is singers recording alone on their own phones. The second use is a
 
 ## Done checklist
 
-- [ ] All acceptance tests pass (say which were run and how).
-- [ ] README updated for anything a user or maintainer needs to know.
-- [ ] Nothing committed that breaks a standing policy.
-- [ ] Repo added to the personal-media list in `maherou/claude-skills`.
-- [ ] Any git steps for Mike given as GitHub Desktop actions.
-- [ ] Outcome section added at the bottom of this spec.
-- [ ] Reviewer run on the branch; anything serious fixed and the reviewer run once more; its final report saved in `docs/reviews/` and its verdict given to Mike.
+- [x] All acceptance tests that can run without phones pass (see Outcome); the phone and ear tests are listed for Mike.
+- [x] README updated for anything a user or maintainer needs to know.
+- [x] Nothing committed that breaks a standing policy.
+- [x] Repo added to the personal-media list in `maherou/claude-skills`.
+- [x] Any git steps for Mike given as GitHub Desktop actions.
+- [x] Outcome section added at the bottom of this spec.
+- [x] Reviewer run on the branch; anything serious fixed and the reviewer run once more; its final report saved in `docs/reviews/` and its verdict given to Mike.
+
+## Outcome
+
+Built on branch `phase-one`. The repo is `AReflectionOfYou/EnsembleOfYou`, published with GitHub
+Pages at https://areflectionofyou.github.io/EnsembleOfYou/.
+
+**Decisions Mike made**
+
+- Songs: Happy Birthday, Amazing Grace, Silent Night, Auld Lang Syne, and Row, Row, Row Your Boat
+  (as a round). Each has 1-, 2-, 3- and 4-part versions and an entry in `library/PROVENANCE.md`.
+- The consent and privacy wording is the draft he approved.
+- The repo is public. The `make-public` override is recorded in CLAUDE.md.
+
+**How it was built**
+
+- **Static PWA, no backend.** IndexedDB holds projects, takes and guides. A service worker gives
+  offline use.
+- **Alignment.**
+  - An AudioWorklet taps the mic with exact frame times.
+  - After each take, the recording's audio is cross-correlated with the tap to find where the
+    recording started, to the sample.
+  - The output latency (calibrated, or reported by the browser) is then applied.
+  - The offset goes in the file name: `Project_Part_Performer_o0142.mp4`.
+- **Stitching.**
+  - Runs in real time on a canvas, with Web Audio mixing.
+  - The grid is 1, 2, 3 across, or 2×2, with an optional title card.
+  - MediaRecorder makes MP4 (H.264/AAC) natively in current Chrome, Edge and Safari, so
+    ffmpeg.wasm wasn't needed. Firefox makes WebM, with a note.
+- **Stitch-only clips.** Clips without an offset get "Line up by sound" (matching their onset
+  envelopes) and nudge buttons.
+- **Organizer guides.** Recorded as 22 kHz WAV, with the count-in (or chime) mixed in at time 0.
+
+**Acceptance tests**
+
+- Run automatically, in headless Chromium with a fake camera and mic
+  (`node tests/browser-acceptance.mjs`, 31 checks):
+  - Test 3: the custom guide starts with four clicks, the size estimate shows, and the firm,
+    gentle and no-warning thresholds all work.
+  - Test 4, file size half: standard quality under 3.6 MB a minute.
+  - Test 7: takes go straight into the project, and group mode shows consent to each performer.
+  - Test 7a, mechanics: part 2 hears part 1, and High quality is kept.
+  - Test 7b: outside clips are flagged; nudge and "line up by sound" find a 0.4 s shift; export
+    works.
+  - Test 7c: a chime-cue link plays one chime.
+  - Test 8: cleanup, then reload, leaves no clips.
+  - Test 9: consent before the first take, and the copyright notice with its links.
+  - Test 10: every song has a provenance entry (Node test).
+  - Test 5, mechanics: roster, auto-alignment, and MP4 export at 1280×720 with a title card.
+  - Also checked: mic processing off, the file name format, offset matched by correlation, link
+    sharing, and take sharing with the feedback button.
+- **Engine tests:** `node --test tests/` runs 11 tests on songs, synthesis, names, links and
+  alignment. The alignment test recovers a known shift to the sample.
+- **Still needs Mike and real phones:**
+  - Tests 1, 2 and 6: an iPhone with wired earbuds, an Android phone, and Bluetooth after
+    calibration.
+  - Test 4, the sending half: iMessage and AirDrop.
+  - Test 5, by ear, across two iPhones and two Android phones.
+  - Test 7a, by ear.
+  - Test 7, on an iPad.
+  - An ear check of all five melodies and arrangements. They were written from memory, and the
+    reviewer corrected the Auld Lang Syne chorus against a printed tune.
+
+**Deferred to phase two**
+
+- Each phone's microphone input delay isn't measured. It cancels out between phones of the same
+  kind, but could differ by tens of milliseconds between an iPhone and an Android phone (test 5
+  will show it).
+- Calibration is one value per device. There's a reminder to recalibrate after changing earbuds.
+
+**Done checklist:** the reviewer ran twice, and its final verdict was "merge after small fixes".
+That last fix is applied: the Auld Lang Syne chorus lyric line. The reports are in
+`docs/reviews/2026-12-13-phase-one.md`.

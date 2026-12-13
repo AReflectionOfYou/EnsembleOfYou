@@ -96,7 +96,7 @@ export const SONGS = [
     },
     overrides: { 2: { A: { 26: 'A3', 54: 'A3' } } },
     lyrics: 'Should old ac-quain-tance be for-got and nev-er brought to mind? | Should old ac-quain-tance be for-got and days of auld lang syne? | '
-      + 'For auld lang syne, my dear, for auld lang | syne, _ _ we\'ll take a cup o\' kind-ness | yet, for auld _ lang _ _ _ syne.',
+      + 'For auld lang syne, my dear, _ _ for auld _ lang _ | syne, we\'ll take a cup o\' kind-ness yet, for | auld _ lang _ syne.',
   },
   {
     id: 'row-row-row',
