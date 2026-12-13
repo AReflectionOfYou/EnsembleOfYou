@@ -1,0 +1,13 @@
+{
+  "name": "Ensemble of You",
+  "short_name": "Ensemble",
+  "description": "Record your part to a guide track, then stitch everyone's parts into one grid video. Nothing is uploaded.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbf3e4",
+  "theme_color": "#12333f",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
