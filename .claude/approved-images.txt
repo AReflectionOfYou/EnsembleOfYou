@@ -1,0 +1,1 @@
+# Images approved for this repo (policy 3). One path or glob per line.
