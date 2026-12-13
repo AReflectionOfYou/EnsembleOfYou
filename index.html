@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ensemble of You</title>
+  <meta name="description" content="Make a multi-part ensemble video together: everyone records their part to a guide track on their own phone, and one person stitches the parts into a grid video. Nothing is uploaded.">
+  <meta name="theme-color" content="#12333f">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <button id="homeBtn" class="brand" type="button" aria-label="Ensemble of You home">
+      <span class="logo" aria-hidden="true"></span>
+      <span>Ensemble of You</span>
+    </button>
+    <button id="helpBtn" class="ghost small" type="button">Help</button>
+  </header>
+
+  <main>
+    <!-- HOME -->
+    <section id="home" class="screen">
+      <div class="hero">
+        <h1>Make music together, one part at a time.</h1>
+        <p>Everyone records their part on their own phone while a guide plays in their earbuds. Then one person stitches the parts into a single grid video. It works for singing, instruments or a poem read by several people. Nothing is uploaded anywhere.</p>
+      </div>
+      <div class="cards">
+        <button class="card-btn" id="goSetup" type="button">
+          <span class="step">1</span>
+          <strong>Start a project</strong>
+          <span>Pick a song or record your own guide, name the parts, and send each performer their part.</span>
+        </button>
+        <button class="card-btn" id="goPerform" type="button">
+          <span class="step">2</span>
+          <strong>Record my part</strong>
+          <span>Open the guide you were sent. If it came as a link, just tap the link.</span>
+        </button>
+        <button class="card-btn" id="goStitch" type="button">
+          <span class="step">3</span>
+          <strong>Stitch the video</strong>
+          <span>Bring everyone's clips together, line them up, and make one video.</span>
+        </button>
+      </div>
+      <input id="guideFile" type="file" accept="audio/*,.wav,.m4a,.mp3,.aac" hidden>
+
+      <div id="projectsBox" class="panel" hidden>
+        <h2>Projects on this device</h2>
+        <ul id="projectList" class="plain-list"></ul>
+      </div>
+
+      <div class="panel subtle">
+        <h2>Before you start</h2>
+        <ul>
+          <li><strong>Earbuds:</strong> wired earbuds work best. Bluetooth adds a delay, so <a href="#" id="goCalibrate">calibrate your timing</a> once on each phone.</li>
+          <li><strong>Got a file on iPhone?</strong> Save it to Files or Photos first, then open it here. <a href="#" id="goHelpFiles">How to do that</a>.</li>
+          <li><strong>Stitching</strong> is much faster on a laptop than on a phone.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- SETUP -->
+    <section id="setup" class="screen" hidden>
+      <h1>Project setup</h1>
+      <div class="panel">
+        <label class="field">Project name
+          <input id="pName" type="text" maxlength="60" placeholder="e.g. Grandma's birthday">
+        </label>
+        <label class="field">Title card at the start of the video (optional)
+          <input id="pTitle" type="text" maxlength="80" placeholder="e.g. Happy Birthday, Maria">
+        </label>
+        <fieldset class="field">
+          <legend>Who records?</legend>
+          <label class="choice"><input type="radio" name="pMode" value="send" checked> <span><strong>Each performer on their own phone</strong><br><small>You send each person their part; they send back a clip.</small></span></label>
+          <label class="choice"><input type="radio" name="pMode" value="group"> <span><strong>Taking turns on this device</strong><br><small>Everyone in one room. Takes go straight into this project.</small></span></label>
+          <label class="choice"><input type="radio" name="pMode" value="solo"> <span><strong>Just me, every part</strong><br><small>Record each part yourself, hearing the parts you've already done.</small></span></label>
+        </fieldset>
+      </div>
+
+      <div class="panel">
+        <h2>Guide</h2>
+        <div class="seg" role="radiogroup" aria-label="Guide source">
+          <label><input type="radio" name="pSource" value="builtin" checked> Built-in song</label>
+          <label><input type="radio" name="pSource" value="custom"> Record my own guide</label>
+        </div>
+        <div id="builtinBox">
+          <div class="row">
+            <label class="field grow">Song
+              <select id="pSong"></select>
+            </label>
+            <label class="field">Parts
+              <select id="pVoices"><option>1</option><option>2</option><option>3</option><option selected>4</option></select>
+            </label>
+          </div>
+          <label class="field" id="honoreeField">Name to sing in “Happy birthday dear ___”
+            <input id="pHonoree" type="text" maxlength="30" placeholder="e.g. Maria">
+          </label>
+          <p class="note">Built-in songs are in the public domain, with arrangements written for this app. The guide is a plain tone; sing or play in whatever octave suits you.</p>
+        </div>
+        <div id="customBox" hidden>
+          <div class="row">
+            <label class="field">Parts
+              <select id="pVoicesCustom"><option>1</option><option>2</option><option>3</option><option>4</option></select>
+            </label>
+            <label class="field">Tempo for the count-in (beats per minute)
+              <input id="pBpm" type="number" min="40" max="200" value="90">
+            </label>
+          </div>
+          <details class="instructions" open>
+            <summary>How to record a good guide</summary>
+            <ol>
+              <li>Put on headphones, so the count-in isn't recorded.</li>
+              <li>Tap <em>Record guide</em> for a part. You'll hear four clicks at your tempo (or one chime).</li>
+              <li>Right after the count-in, sing your starting note on “da da da da”, so performers know their note.</li>
+              <li>Then sing or play the part. Tap <em>Stop</em> when you finish.</li>
+              <li>Recording a second part? You can hear the parts you've already recorded while you record it.</li>
+            </ol>
+            <p class="note"><strong>About songs:</strong> recording and sharing a copyrighted song on video may need permission from its owners. Public-domain songs (like the built-in ones) are the safe choice.</p>
+          </details>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Settings</h2>
+        <fieldset class="field">
+          <legend>Starting cue</legend>
+          <label class="choice"><input type="radio" name="pCue" value="clicks" checked> <span>Four clicks at the song's tempo</span></label>
+          <label class="choice"><input type="radio" name="pCue" value="chime"> <span>One soft chime (spoken word or free tempo)</span></label>
+        </fieldset>
+        <fieldset class="field">
+          <legend>Audio quality</legend>
+          <label class="choice"><input type="radio" name="pQuality" value="standard" checked> <span><strong>Standard</strong>: small files that are easy to text</span></label>
+          <label class="choice"><input type="radio" name="pQuality" value="high"> <span><strong>High quality</strong>: best for instruments, and for solo projects that stay on this device</span></label>
+        </fieldset>
+        <p id="sizeNote" class="size-note" aria-live="polite"></p>
+      </div>
+
+      <div class="panel">
+        <h2>Parts and performers</h2>
+        <div id="partRows"></div>
+        <p id="partsHint" class="note"></p>
+      </div>
+
+      <div class="row actions">
+        <button id="toStitch" class="primary" type="button">Open the stitcher</button>
+        <button id="deleteProject" class="danger ghost" type="button">Delete project</button>
+      </div>
+    </section>
+
+    <!-- GUIDE RECORDER -->
+    <section id="guideRec" class="screen" hidden>
+      <h1>Record a guide</h1>
+      <p class="part-label" id="grPart"></p>
+      <div class="panel">
+        <p>Headphones on. When you tap <strong>Record</strong> you'll hear the count-in. Then sing your starting note on “da da da da” and perform the part.</p>
+        <label class="check" id="grEarlierWrap"><input type="checkbox" id="grEarlier" checked> Hear the guide parts I've already recorded</label>
+        <div class="row">
+          <button id="grRecord" class="primary big" type="button">● Record</button>
+          <button id="grStop" class="big" type="button" hidden>■ Stop</button>
+          <span id="grStatus" class="status" aria-live="polite"></span>
+        </div>
+        <div id="grResult" hidden>
+          <div class="row">
+            <button id="grPlay" type="button">▶ Listen</button>
+            <button id="grSave" class="primary" type="button">Use this guide</button>
+            <button id="grRedo" type="button">Record again</button>
+          </div>
+        </div>
+      </div>
+      <button class="ghost" id="grBack" type="button">← Back to the project</button>
+    </section>
+
+    <!-- PERFORM -->
+    <section id="perform" class="screen" hidden>
+      <p class="kicker" id="pfProject"></p>
+      <p class="part-label" id="pfPart"></p>
+      <label class="field narrow">Your name
+        <input id="pfName" type="text" maxlength="30" autocomplete="given-name" placeholder="Your name">
+      </label>
+
+      <div class="panel">
+        <h2><span class="num">1</span> Earbuds in</h2>
+        <p>Put your earbuds in so only your part is recorded, not the guide. Wired earbuds are best.</p>
+        <div class="row">
+          <button id="pfTest" type="button">Play a test sound</button>
+          <button id="pfCal" class="ghost" type="button">Bluetooth? Calibrate timing</button>
+        </div>
+        <p class="note" id="pfLatency"></p>
+      </div>
+
+      <div class="panel">
+        <h2><span class="num">2</span> Listen and practice</h2>
+        <p>Play the guide as often as you like. Nothing is recorded.</p>
+        <div class="row">
+          <button id="pfListen" class="big" type="button">▶ Listen</button>
+          <label class="check" id="pfOthersWrap"><input type="checkbox" id="pfOthers"> Hear the other parts softly</label>
+        </div>
+        <div id="pfMixBox" hidden>
+          <label class="check"><input type="checkbox" id="pfEarlier"> Hear the parts already recorded</label>
+          <div class="row sliders">
+            <label>Guide <input id="pfGuideVol" type="range" min="0" max="1" step="0.05" value="0.8"></label>
+            <label>Earlier parts <input id="pfEarlierVol" type="range" min="0" max="1" step="0.05" value="0.8"></label>
+          </div>
+        </div>
+        <div class="lyrics" id="pfLyrics" aria-live="off"></div>
+      </div>
+
+      <div class="panel">
+        <h2><span class="num">3</span> Record</h2>
+        <div class="row">
+          <label class="field">Quality
+            <select id="pfQuality"><option value="standard">Standard (easy to text)</option><option value="high">High quality</option></select>
+          </label>
+        </div>
+        <div class="stage" id="pfStage" hidden>
+          <video id="pfPreview" playsinline muted autoplay></video>
+          <div class="overlay">
+            <span class="badge" id="pfBadge"></span>
+            <span class="count" id="pfCount"></span>
+          </div>
+          <div class="lyrics on-stage" id="pfStageLyrics"></div>
+        </div>
+        <div class="row">
+          <button id="pfCamera" class="primary big" type="button">Get the camera ready</button>
+          <button id="pfRecord" class="rec big" type="button" hidden>● Record a take</button>
+          <button id="pfStop" class="big" type="button" hidden>■ Stop</button>
+          <button id="pfCloseCam" class="ghost" type="button" hidden>Close camera</button>
+        </div>
+        <p class="note">Recordings stay on this phone until you choose to send one. <a href="#" class="showConsent">Privacy and consent</a></p>
+      </div>
+
+      <div class="panel" id="pfTakesBox" hidden>
+        <h2><span class="num">4</span> Your takes</h2>
+        <p class="note">Play a take with the guide, pick your favourite, then send it.</p>
+        <ul id="pfTakes" class="takes"></ul>
+        <video id="pfPlayback" class="playback" playsinline hidden></video>
+      </div>
+
+      <div class="panel subtle" id="pfAfter" hidden>
+        <p id="pfAfterText"></p>
+        <div class="row">
+          <a class="button-link" id="pfFeedback" target="_blank" rel="noopener">Share feedback</a>
+          <button id="pfDeleteTakes" class="ghost danger" type="button">Delete my takes from this device</button>
+        </div>
+      </div>
+      <button class="ghost" id="pfBack" type="button">← Back</button>
+    </section>
+
+    <!-- CALIBRATE -->
+    <section id="calibrate" class="screen" hidden>
+      <h1>Calibrate timing</h1>
+      <div class="panel">
+        <p>Bluetooth earbuds play sound a little late. To measure the delay on this phone, put your earbuds in, tap <strong>Start</strong>, and tap the big pad <strong>in time with each click</strong>, like tapping your foot.</p>
+        <button id="calStart" class="primary" type="button">Start</button>
+        <button id="calPad" class="tap-pad" type="button" disabled>Tap here with the clicks</button>
+        <p id="calResult" class="status" aria-live="polite"></p>
+        <div class="row">
+          <button id="calSave" class="primary" type="button" hidden>Save this timing</button>
+          <button id="calReset" class="ghost" type="button">Go back to automatic timing</button>
+        </div>
+        <p class="note">Wired earbuds usually need no calibration. The timing is saved on this device only.</p>
+      </div>
+      <button class="ghost" id="calBack" type="button">← Back</button>
+    </section>
+
+    <!-- STITCH -->
+    <section id="stitch" class="screen" hidden>
+      <h1>Stitch the video</h1>
+      <p class="note">Tip: stitching is much faster on a laptop than on a phone. Up to four clips.</p>
+      <div class="panel">
+        <div class="row">
+          <label class="field grow">Project
+            <select id="stProject"><option value="">No project: just stitch some clips</option></select>
+          </label>
+          <button id="stAdd" class="primary" type="button">Add video files…</button>
+          <input id="stFiles" type="file" accept="video/*,.mp4,.webm,.mov" multiple hidden>
+        </div>
+        <div id="stRoster" class="roster"></div>
+        <ul id="stClips" class="clips"></ul>
+        <div class="row">
+          <button id="stAlign" type="button">Line up by sound</button>
+          <span class="note" id="stAlignNote"></span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="row">
+          <label class="field grow">Title card (optional)
+            <input id="stTitle" type="text" maxlength="80" placeholder="e.g. Happy Birthday, Maria">
+          </label>
+          <label class="check"><input type="checkbox" id="stLabels" checked> Show names</label>
+        </div>
+        <div class="row">
+          <label class="field">Start at (seconds)
+            <input id="stStart" type="number" step="0.1" min="0">
+          </label>
+          <label class="field">End at (seconds)
+            <input id="stEnd" type="number" step="0.1" min="0">
+          </label>
+        </div>
+        <canvas id="stCanvas" width="1280" height="720" class="preview"></canvas>
+        <div class="row">
+          <button id="stPreview" type="button">▶ Preview</button>
+          <button id="stExport" class="primary" type="button">Make the video</button>
+          <label class="check"><input type="checkbox" id="stAudible" checked> Play sound while making it</label>
+        </div>
+        <div id="stProgress" class="progress" hidden><div></div></div>
+        <p id="stStatus" class="status" aria-live="polite"></p>
+      </div>
+
+      <div class="panel" id="stResult" hidden>
+        <h2>Your video</h2>
+        <video id="stVideo" controls playsinline class="playback"></video>
+        <div class="row">
+          <button id="stShare" class="primary" type="button">Share or save the video</button>
+          <a class="button-link" id="stFeedback" target="_blank" rel="noopener">Share feedback</a>
+        </div>
+        <p class="note">When you're done, clean up so the clips don't stay on this device.</p>
+        <button id="stCleanup" class="danger" type="button">Clean up: delete this project's clips and guides</button>
+      </div>
+      <button class="ghost" id="stBack" type="button">← Back</button>
+    </section>
+
+    <!-- HELP -->
+    <section id="help" class="screen" hidden>
+      <h1>Help</h1>
+      <div class="panel" id="helpFiles">
+        <h2>Opening a file someone sent you</h2>
+        <p>On iPhone, a web app can't receive a file straight from Messages or AirDrop. Save it first, then open it here.</p>
+        <ul>
+          <li><strong>Messages:</strong> touch and hold the file. For a guide (sound file), tap <em>Save to Files</em>. For a video clip, tap <em>Save</em> (it goes to Photos) or <em>Save to Files</em>.</li>
+          <li><strong>AirDrop:</strong> files go to Files (Downloads) and videos go to Photos.</li>
+          <li><strong>Email:</strong> tap the attachment, tap the share button, then <em>Save to Files</em>.</li>
+          <li>Then come back here: tap <em>Record my part</em> to open a guide, or <em>Add video files…</em> in the stitcher, and choose the file from Files or Photos.</li>
+        </ul>
+        <p><strong>Android:</strong> saved files go to Downloads. Pick them with the same buttons.</p>
+      </div>
+      <div class="panel">
+        <h2>Sending your take</h2>
+        <p>Standard clips are about 3 MB a minute. iMessage, AirDrop, email or a messaging app work best. Plain SMS may refuse big files. High-quality clips may be too big to text; use AirDrop, email or a shared folder.</p>
+        <p>The clip's file name carries the song, part, your name and its timing, so please don't rename it.</p>
+      </div>
+      <div class="panel" id="privacy">
+        <h2>Privacy</h2>
+        <p id="privacyText"></p>
+        <h2>Consent</h2>
+        <div id="consentCopy"></div>
+      </div>
+      <button class="ghost" id="helpBack" type="button">← Back</button>
+    </section>
+  </main>
+
+  <dialog id="consentDialog" aria-labelledby="consentTitle">
+    <h2 id="consentTitle">Before you record</h2>
+    <div id="consentText"></div>
+    <h3>Privacy</h3>
+    <p id="consentPrivacy"></p>
+    <div class="row">
+      <button id="consentOk" class="primary" type="button">I understand. Let's record</button>
+      <button id="consentCancel" class="ghost" type="button">Not now</button>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <footer class="foot">
+    © 2026 Michael A. Heroux. Code under <a href="https://opensource.org/license/mit">MIT</a>, content under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+    · <a href="#" id="footPrivacy">Privacy</a>
+  </footer>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
