@@ -1,1 +1,3 @@
 # Images approved for this repo (policy 3). One path or glob per line.
+# icon.svg: the app icon, drawn as code by Claude. Approved by Mike on 2026-12-24.
+icon.svg
