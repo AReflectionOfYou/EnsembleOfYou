@@ -2,6 +2,7 @@
 // and the output-latency value used to line clips up.
 
 import { getSetting, setSetting } from './store.js';
+import { extractAdts, primingToTrim } from './mp4audio.js';
 
 let ctx = null;
 
@@ -34,13 +35,31 @@ export function toBuffer(samples, sampleRate) {
   return b;
 }
 
-export async function decodeBlob(blob) {
-  const data = await blob.arrayBuffer();
+function decodeData(data) {
   const c = audioCtx();
-  return await new Promise((resolve, reject) => {
+  return new Promise((resolve, reject) => {
     const p = c.decodeAudioData(data, resolve, reject);
     if (p && p.then) p.then(resolve, reject);
   });
+}
+
+// Decode a recording's sound. If the browser refuses the file (Safari and iPhone camera .MOV files),
+// pull the AAC track out ourselves and decode that.
+export async function decodeBlob(blob) {
+  const data = await blob.arrayBuffer();
+  try {
+    return await decodeData(data.slice(0)); // decodeAudioData detaches the buffer it is given
+  } catch (err) {
+    const info = extractAdts(data);
+    if (!info) throw err;
+    const buf = await decodeData(info.adts.buffer);
+    const skip = primingToTrim(buf.length, buf.sampleRate, info);
+    if (!skip) return buf;
+    const c = audioCtx();
+    const out = c.createBuffer(buf.numberOfChannels, buf.length - skip, buf.sampleRate);
+    for (let ch = 0; ch < buf.numberOfChannels; ch++) out.copyToChannel(buf.getChannelData(ch).subarray(skip), ch);
+    return out;
+  }
 }
 
 // Play several buffers together. Each item: {buffer, gain, at} where `at` is when (in seconds
