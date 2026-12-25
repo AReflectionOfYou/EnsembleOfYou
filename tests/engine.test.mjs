@@ -143,3 +143,32 @@ test('line up by sound finds the shift between two different-sounding performanc
   const r = alignBySound(a, b, sr, 3);
   assert.ok(Math.abs(r.lagSec - 0.37) <= 0.011, `lag ${r.lagSec}`);
 });
+
+// Safari can't decode the sound in iPhone .MOV files, so the app pulls the AAC track out itself.
+test('the AAC track comes out of a QuickTime .mov as well-formed ADTS frames', async () => {
+  const { extractAdts, primingToTrim } = await import('../src/mp4audio.js');
+  const b = readFileSync(new URL('./fixtures/tone.mov', import.meta.url));
+  const info = extractAdts(b.buffer.slice(b.byteOffset, b.byteOffset + b.length));
+  assert.ok(info, 'found the sound track');
+  assert.equal(info.sampleRate, 48000);
+  assert.equal(info.channels, 2);
+  assert.ok(info.frames >= 47 && info.frames <= 50, `about one second of frames: ${info.frames}`);
+  assert.ok(info.skipSec > 0.02 && info.skipSec < 0.05, `encoder delay ${info.skipSec}`);
+  let i = 0, n = 0;
+  while (i < info.adts.length) {
+    assert.equal(info.adts[i], 0xff);
+    assert.equal(info.adts[i + 1] & 0xf6, 0xf0, 'ADTS sync word');
+    const len = ((info.adts[i + 3] & 3) << 11) | (info.adts[i + 4] << 3) | (info.adts[i + 5] >> 5);
+    assert.ok(len > 7);
+    i += len;
+    n++;
+  }
+  assert.equal(i, info.adts.length, 'frames tile the stream exactly');
+  assert.equal(n, info.frames);
+  // Trim the priming only when the decoder kept every sample.
+  const all = info.frames * 1024;
+  assert.equal(primingToTrim(all, 48000, info), Math.round(info.skipSec * 48000));
+  assert.equal(primingToTrim(all - 2112, 48000, info), 0);
+  assert.equal(primingToTrim(all * 44100 / 48000, 44100, info), Math.round(info.skipSec * 44100));
+  assert.equal(extractAdts(new ArrayBuffer(64)), null, 'not a video: null');
+});

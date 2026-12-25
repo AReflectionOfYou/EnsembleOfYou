@@ -844,7 +844,7 @@ async function addStitchClip({ blob, name, part, performer, offsetMs, fromStore 
     toast(`${name}: ${e.message}`);
     return;
   }
-  try { clip.audio = await decodeBlob(blob); } catch { clip.audio = null; }
+  try { clip.audio = await decodeBlob(blob); } catch { clip.audio = null; toast(`${name || 'A clip'}: no sound could be read from this file. It will be silent in the video.`); }
   if (!clip.duration && clip.audio) clip.duration = clip.audio.duration;
   st.clips.push(clip);
 }
@@ -885,7 +885,8 @@ async function renderStitch() {
       el('div', { class: 'clip-head' },
         el('strong', { text: labelOf(c) }),
         el('span', { class: 'note', text: timing }),
-        i >= 4 ? el('span', { class: 'warn', text: 'Only four clips fit; this one is left out.' }) : null),
+        i >= 4 ? el('span', { class: 'warn', text: 'Only four clips fit; this one is left out.' }) : null,
+        c.audio ? null : el('span', { class: 'warn', text: 'No sound could be read from this file, so it will be silent in the video.' })),
       el('div', { class: 'row' },
         el('label', { class: 'vol' }, 'Volume ', el('input', { type: 'range', min: 0, max: 1.5, step: 0.05, value: c.gain,
           'aria-label': `Volume for ${labelOf(c)}`, oninput: (e) => { c.gain = Number(e.target.value); if (c._gain) c._gain.gain.value = c.gain; } })),
@@ -954,6 +955,8 @@ async function exportStitch() {
   if (!st.clips.length) return toast('Add some clips first.');
   if (stAbort) stopStitchPlayback();
   if (!stitch.exportType()) return toast('This browser cannot make videos. Use Chrome, Edge or Safari on a laptop.');
+  const silent = st.clips.slice(0, 4).filter((x) => !x.audio);
+  if (silent.length === Math.min(4, st.clips.length)) return toast('None of these clips has sound this browser can read, so the video would be silent. Try Chrome on a laptop.');
   stAbort = new AbortController();
   const bar = $('stProgress');
   bar.hidden = false;

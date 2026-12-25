@@ -1,8 +1,8 @@
 // Offline support: network first (so updates arrive at once), falling back to the cached copy.
-const CACHE = 'eoy-v1';
+const CACHE = 'eoy-v2';
 const SHELL = ['./', 'index.html', 'styles.css', 'icon.svg', 'manifest.webmanifest',
   'src/app.js', 'src/songs.js', 'src/synth.js', 'src/names.js', 'src/store.js', 'src/audio.js',
-  'src/recorder.js', 'src/align.js', 'src/stitch.js'];
+  'src/recorder.js', 'src/align.js', 'src/stitch.js', 'src/mp4audio.js'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
