@@ -41,7 +41,8 @@ Live site: https://areflectionofyou.github.io/EnsembleOfYou/
    - The roster shows which parts are in and which are missing.
    - Clips line up automatically from the timing in their file names. Clips made outside the app
      can be lined up by sound, or nudged by hand.
-   - Set each clip's volume, add an optional title card, preview, and make one video:
+   - Set each clip's volume, add an optional title card, preview, and make one video.
+     "Boost quiet sound" (on by default) raises quiet phone recordings to a comfortable level, with a limiter so it never distorts:
      - a grid of 1, 2, 3 or 2×2 clips,
      - exported as an MP4 (H.264/AAC) in Chrome, Edge and Safari, or WebM in Firefox.
    - Share or save the video. Then tap **Clean up** to delete the project's clips and guides from

@@ -129,13 +129,52 @@ export function drawTitle(g, w, h, title, alpha = 1) {
   g.restore();
 }
 
+// Volume boost: phone recordings are often quiet. Measure the mix over [start, end) and return
+// the gain that brings it to a comfortable level: aim for -18 dBFS average (RMS), never boost by
+// more than MAX_BOOST, never cut, and keep peaks at most 6 dB over -1 dBFS (the limiter in run()
+// takes care of those few). clips: [{audio (AudioBuffer-like), offsetSec, gain}]
+export const MAX_BOOST = 8; // +18 dB
+export function boostGain(clips, start, end) {
+  const withAudio = clips.filter((c) => c.audio && (c.gain ?? 1) > 0);
+  if (!withAudio.length || end <= start) return 1;
+  const sr = withAudio[0].audio.sampleRate;
+  const n = Math.floor((end - start) * sr);
+  if (n <= 0) return 1;
+  const mix = new Float32Array(n);
+  for (const c of withAudio) {
+    const a = c.audio;
+    const g = (c.gain ?? 1) / a.numberOfChannels;
+    const step = a.sampleRate / sr;
+    const from = (start + c.offsetSec) * a.sampleRate;
+    for (let ch = 0; ch < a.numberOfChannels; ch++) {
+      const d = a.getChannelData(ch);
+      for (let i = 0; i < n; i++) {
+        const j = Math.floor(from + i * step);
+        if (j >= 0 && j < d.length) mix[i] += d[j] * g;
+      }
+    }
+  }
+  let peak = 0, sum = 0;
+  for (let i = 0; i < n; i++) {
+    const x = Math.abs(mix[i]);
+    if (x > peak) peak = x;
+    sum += x * x;
+  }
+  if (peak < 1e-4) return 1; // silence: nothing to boost
+  const rms = Math.sqrt(sum / n);
+  const byRms = Math.pow(10, -18 / 20) / rms;
+  const byPeak = (0.89 * 2) / peak;
+  return Math.max(1, Math.min(MAX_BOOST, byRms, byPeak));
+}
+
 // Play (and optionally record) the stitched video.
 // clips: [{video, audio (AudioBuffer|null), offsetSec, gain, label}]
-// opts: {canvas, start, end, title, showLabels, record, audible, onProgress, signal}
+// opts: {canvas, start, end, title, showLabels, record, audible, boost, onProgress, signal}
+// boost: master gain from boostGain() (1 = as recorded); above 1 a limiter guards the peaks.
 export async function run(clips, opts) {
   const c = audioCtx();
   if (c.state !== 'running') await c.resume();
-  const { canvas, start, end, title, showLabels = true, record = false, audible = true, onProgress, signal } = opts;
+  const { canvas, start, end, title, showLabels = true, record = false, audible = true, boost = 1, onProgress, signal } = opts;
   const g = canvas.getContext('2d');
   const W = canvas.width, H = canvas.height;
   const titleSec = title ? TITLE_SEC : 0;
@@ -145,9 +184,21 @@ export async function run(clips, opts) {
   await Promise.all(clips.map((cl) => cl.video && seek(cl.video, Math.max(0, start + cl.offsetSec))));
 
   const master = c.createGain();
+  master.gain.value = boost;
+  let out = master, limiter = null;
+  if (boost > 1) {
+    limiter = c.createDynamicsCompressor();
+    limiter.threshold.value = -3;
+    limiter.knee.value = 0;
+    limiter.ratio.value = 20;
+    limiter.attack.value = 0.002;
+    limiter.release.value = 0.2;
+    master.connect(limiter);
+    out = limiter;
+  }
   let dest = null;
-  if (audible) master.connect(c.destination);
-  if (record) { dest = c.createMediaStreamDestination(); master.connect(dest); }
+  if (audible) out.connect(c.destination);
+  if (record) { dest = c.createMediaStreamDestination(); out.connect(dest); }
 
   let recorder = null, chunks = [], recType = null;
   if (record) {
@@ -220,6 +271,7 @@ export async function run(clips, opts) {
   for (const s of sources) { try { s.stop(); } catch { /* done */ } }
   for (const cl of clips) { cl.video?.pause(); if (cl.video) cl.video.playbackRate = 1; }
   master.disconnect();
+  limiter?.disconnect();
   if (!recorder) return null;
   const done = new Promise((r) => { recorder.onstop = r; });
   recorder.stop();
