@@ -889,7 +889,7 @@ async function renderStitch() {
         c.audio ? null : el('span', { class: 'warn', text: 'No sound could be read from this file, so it will be silent in the video.' })),
       el('div', { class: 'row' },
         el('label', { class: 'vol' }, 'Volume ', el('input', { type: 'range', min: 0, max: 1.5, step: 0.05, value: c.gain,
-          'aria-label': `Volume for ${labelOf(c)}`, oninput: (e) => { c.gain = Number(e.target.value); if (c._gain) c._gain.gain.value = c.gain; } })),
+          'aria-label': `Volume for ${labelOf(c)}`, oninput: (e) => { c.gain = Number(e.target.value); if (c._gain) c._gain.gain.value = c.gain; }, onchange: updateBoostNote })),
         el('span', { class: 'nudge', role: 'group', 'aria-label': `Nudge ${labelOf(c)}` },
           el('button', { type: 'button', text: '−0.1 s', title: 'Earlier by a tenth of a second', onclick: nudge(-0.1) }),
           el('button', { type: 'button', text: '−10 ms', onclick: nudge(-0.01) }),
@@ -899,6 +899,7 @@ async function renderStitch() {
         el('button', { type: 'button', class: 'ghost', text: 'Remove', onclick: () => { st.clips.splice(i, 1); c.video?.remove(); renderStitch(); } }))));
   });
   $('stAlign').disabled = st.clips.length < 2;
+  updateBoostNote();
   const n = Math.min(4, st.clips.length);
   const first = st.clips[0]?.video;
   const size = stitch.outputSize(n, first ? first.videoWidth / first.videoHeight : 0.75);
@@ -945,10 +946,22 @@ async function previewStitch() {
   btn.textContent = '▶ Preview';
 }
 
+// Show how much the boost adds, e.g. "(+9 dB)", or why it adds nothing.
+function updateBoostNote() {
+  const note = $('stBoostNote');
+  if (!note) return;
+  if (!$('stBoost').checked || !st.clips.some((c) => c.audio)) { note.textContent = ''; return; }
+  const start = Math.max(0, Number($('stStart').value) || 0);
+  const end = Math.max(start + 0.5, Number($('stEnd').value) || start + 10);
+  const db = Math.round(20 * Math.log10(stitch.boostGain(stitchClips(), start, end)));
+  note.textContent = db >= 1 ? `(+${db} dB)` : '(already loud enough)';
+}
+
 function rangeOpts(extra) {
   const start = Math.max(0, Number($('stStart').value) || 0);
   const end = Math.max(start + 0.5, Number($('stEnd').value) || start + 10);
-  return { canvas: $('stCanvas'), start, end, title: $('stTitle').value.trim(), showLabels: $('stLabels').checked, ...extra };
+  const boost = $('stBoost').checked ? stitch.boostGain(stitchClips(), start, end) : 1;
+  return { canvas: $('stCanvas'), start, end, title: $('stTitle').value.trim(), showLabels: $('stLabels').checked, boost, ...extra };
 }
 
 async function exportStitch() {
@@ -1124,6 +1137,9 @@ function wire() {
   };
   $('stAlign').onclick = alignStitch;
   $('stLabels').onchange = drawStill;
+  $('stBoost').onchange = updateBoostNote;
+  $('stStart').addEventListener('change', updateBoostNote);
+  $('stEnd').addEventListener('change', updateBoostNote);
   $('stPreview').onclick = previewStitch;
   $('stExport').onclick = exportStitch;
   $('stShare').onclick = shareResult;

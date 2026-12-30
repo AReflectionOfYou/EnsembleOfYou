@@ -172,3 +172,30 @@ test('the AAC track comes out of a QuickTime .mov as well-formed ADTS frames', a
   assert.equal(primingToTrim(all * 44100 / 48000, 44100, info), Math.round(info.skipSec * 44100));
   assert.equal(extractAdts(new ArrayBuffer(64)), null, 'not a video: null');
 });
+
+test('volume boost lifts quiet mixes, leaves loud ones alone, and respects the cap', async () => {
+  const { boostGain, MAX_BOOST } = await import('../src/stitch.js');
+  const sr = 48000;
+  const tone = (amp, sec = 2) => {
+    const d = new Float32Array(sr * sec);
+    for (let i = 0; i < d.length; i++) d[i] = amp * Math.sin((2 * Math.PI * 440 * i) / sr);
+    return { sampleRate: sr, numberOfChannels: 1, length: d.length, getChannelData: () => d };
+  };
+  // A quiet tone: RMS -30 dBFS (amp 0.0447). Boost toward -18 dBFS RMS: about +12 dB.
+  const g = boostGain([{ audio: tone(0.0447), offsetSec: 0, gain: 1 }], 0, 2);
+  assert.ok(Math.abs(20 * Math.log10(g) - 12) < 0.5, `quiet: ${20 * Math.log10(g)} dB`);
+  // Already loud: no boost, never a cut.
+  assert.equal(boostGain([{ audio: tone(0.9), offsetSec: 0, gain: 1 }], 0, 2), 1);
+  // Nearly silent: capped.
+  assert.equal(boostGain([{ audio: tone(0.001), offsetSec: 0, gain: 1 }], 0, 2), MAX_BOOST);
+  // Total silence or no sound at all: nothing to boost.
+  assert.equal(boostGain([{ audio: tone(0), offsetSec: 0, gain: 1 }], 0, 2), 1);
+  assert.equal(boostGain([{ audio: null, offsetSec: 0, gain: 1 }], 0, 2), 1);
+  // A single loud spike limits the boost so peaks stay within the limiter's reach.
+  const spiky = tone(0.0447);
+  spiky.getChannelData(0)[1000] = 0.8;
+  assert.ok(boostGain([{ audio: spiky, offsetSec: 0, gain: 1 }], 0, 2) <= (0.89 * 2) / 0.8 + 1e-9);
+  // Two clips add up: the boost is computed on the mix, with each clip's own volume.
+  const two = boostGain([{ audio: tone(0.0447), offsetSec: 0, gain: 1 }, { audio: tone(0.0447), offsetSec: 0, gain: 1 }], 0, 2);
+  assert.ok(two < g, 'two clips in phase need less boost than one');
+});
